@@ -1,0 +1,496 @@
+<think>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StudyFocus - Study & Earn</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%);
+            min-height: 100vh;
+            color: #fff;
+        }
+
+        /* Header */
+        header {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .stats-bar {
+            display: flex;
+            gap: 25px;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.1);
+            padding: 8px 15px;
+            border-radius: 20px;
+        }
+
+        .coins { color: #ffd700; }
+        .time { color: #00d4ff; }
+        .sessions { color: #7b2ff7; }
+
+        /* Main Container */
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Timer Section */
+        .timer-card {
+            background: rgba(255,255,255,0.08);
+            border-radius: 25px;
+            padding: 3rem;
+            text-align: center;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(255,255,255,0.1);
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        .timer-title {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #aaa;
+        }
+
+        /* Time Setter */
+        .time-setter {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 1rem;
+        }
+
+        .time-setter button {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .time-setter button:hover {
+            background: #00d4ff;
+            color: #000;
+        }
+
+        .time-input {
+            background: transparent;
+            border: none;
+            color: #fff;
+            font-size: 4rem;
+            font-weight: bold;
+            width: 150px;
+            text-align: center;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-bottom: 2px solid #00d4ff;
+        }
+
+        .time-label {
+            font-size: 1.2rem;
+            color: #888;
+        }
+
+        /* Timer Display */
+        .timer-display {
+            font-size: 6rem;
+            font-weight: bold;
+            background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 50px rgba(0,212,255,0.3);
+            margin: 1rem 0;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            margin: 1rem 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #00d4ff, #7b2ff7);
+            border-radius: 10px;
+            transition: width 1s linear;
+        }
+
+        /* Timer Controls */
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+
+        .btn {
+            padding: 15px 35px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-start {
+            background: linear-gradient(135deg, #00d4ff, #0099cc);
+            color: #000;
+        }
+
+        .btn-pause {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: #fff;
+            display: none;
+        }
+
+        .btn-reset {
+            background: rgba(255,255,255,0.15);
+            color: #fff;
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        /* Earned Display */
+        .earned-display {
+            margin-top: 1rem;
+            font-size: 1.1rem;
+            color: #00ff88;
+            min-height: 25px;
+        }
+
+        /* Shop Section */
+        .shop-section {
+            background: rgba(255,255,255,0.05);
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 1rem;
+        }
+
+        .shop-item {
+            background: rgba(0,0,0,0.3);
+            border-radius: 15px;
+            padding: 1.2rem;
+            text-align: center;
+            transition: all 0.3s;
+            border: 1px solid transparent;
+        }
+
+        .shop-item:hover {
+            border-color: #00d4ff;
+            transform: translateY(-5px);
+        }
+
+        .shop-item.break-item {
+            border-color: #ff6b6b;
+            background: rgba(255,107,107,0.1);
+        }
+
+        .item-icon {
+            font-size: 2.5rem;
+            margin-bottom: 8px;
+        }
+
+        .item-name {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .item-desc {
+            font-size: 0.85rem;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+        .item-price {
+            color: #ffd700;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .btn-buy {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .btn-buy:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .btn-buy:disabled {
+            background: #555;
+            cursor: not-allowed;
+        }
+
+        /* Break Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            padding: 2rem;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .break-timer {
+            font-size: 4rem;
+            color: #ff6b6b;
+            margin: 1rem 0;
+        }
+
+        /* Toast */
+        .toast {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-weight: bold;
+            transform: translateX(400px);
+            transition: transform 0.3s ease;
+            z-index: 1001;
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #00ff88, #00cc6a);
+            color: #000;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a5a);
+            color: #fff;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+        }
+
+        /* Info Box */
+        .info-box {
+            background: rgba(0,212,255,0.1);
+            border: 1px solid rgba(0,212,255,0.3);
+            border-radius: 10px;
+            padding: 1rem;
+            margin-top: 1rem;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .stats-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .timer-display {
+                font-size: 3.5rem;
+            }
+            
+            .time-input {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">📚 StudyFocus</div>
+        <div class="stats-bar">
+            <div class="stat-item">
+                <span class="coins">🪙</span>
+                <span id="coins">0</span> Coins
+            </div>
+            <div class="stat-item">
+                <span class="time">⏱️</span>
+                <span id="total-time">0</span> min studied
+            </div>
+            <div class="stat-item">
+                <span class="sessions">🎯</span>
+                <span id="sessions">0</span> sessions
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+
+        <!-- Timer Section -->
+        <div class="timer-card">
+            <div class="timer-title">Set Your Study Time (Max 300 min)</div>
+            
+            <!-- Time Setter -->
+            <div class="time-setter" id="time-setter">
+                <button onclick="adjustTime(-15)">-</button>
+                <input type="number" class="time-input" id="time-input" value="30" min="15" max="300">
+                <button onclick="adjustTime(15)">+</button>
+            </div>
+            <div class="time-label">minutes</div>
+            
+            <!-- Timer Display -->
+            <div class="timer-display" id="timer-display">30:00</div>
+            
+            <!-- Progress Bar -->
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+            
+            <!-- Controls -->
+            <div class="controls">
+                <button class="btn btn-start" id="start-btn" onclick="startTimer()">Start Studying</button>
+                <button class="btn btn-pause" id="pause-btn" onclick="pauseTimer()">Pause</button>
+                <button class="btn btn-reset" onclick="resetTimer()">Reset</button>
+            </div>
+            
+            <!-- Earned Message -->
+            <div class="earned-display" id="earned-display"></div>
+            
+            <div class="info-box">
+                💡 Earn <strong>1 coin</strong> for every <strong>15 minutes</strong> of study completed!
+            </div>
+        </div>
+
+        <!-- Shop Section -->
+        <div class="shop-section">
+            <div class="section-header">
+                <h2 class="section-title">🛒 Rewards Shop</h2>
+            </div>
+            
+            <div class="shop-grid">
+                <!-- Break Items -->
+                <div class="shop-item break-item">
+                    <div class="item-icon">☕</div>
+                    <div class="item-name">Quick Break</div>
+                    <div class="item-desc">5-minute break</div>
+                    <div class="item-price">🪙 1 coin</div>
+                    <button class="btn-buy" onclick="buyBreak(5, 1)">Get Break</button>
+                </div>
+
+                <div class="shop-item break-item">
+                    <div class="item-icon">🌿</div>
+                    <div class="item-name">Medium Break</div>
+                    <div class="item-desc">15-minute break</div>
+                    <div class="item-price">🪙 2 coins</div>
+                    <button class="btn-buy" onclick="buyBreak(15, 2)">Get Break</button>
+                </div>
+
+                <div class="shop-item break-item">
+                    <div class="item-icon">🧘</div>
+                    <div class="item-name">Long Break</div>
+                    <div class="item-desc">30-minute break</div>
+                    <div class="item-price">🪙 4 coins</div>
+                    <button class="btn-buy" onclick="buyBreak(30, 4)">Get Break</button>
+                </div>
+
+                <!-- Reward Items -->
+                <div class="shop-item">
+                    <div class="item-icon">🍫</div>
+                    <div class="item-name">Treat Snack</div>
+                    <div class="item-desc">Chocolate bar</div>
+                    <div class="item-price">🪙 3 coins</div>
+                    <button class="btn-buy" onclick="buyReward('🍫', 'Treat Snack', 3)">Buy</button>
+                </div>
+
+                <div class="shop-item">
+                    <div class="item-icon">🎮</div>
+                    <div class="item-name">Gaming Time</div>
+                    <div class="item-desc">30 min gaming</div>
+                    <div class="item-price">🪙 5 coins</div>
+                    <button class="btn-buy" onclick="buyReward('🎮', 'Gaming Time', 5)">Buy</button>
+                </div>
+
+                <div class="shop-item">
+                    <div class="item-icon">🎬</div>
+                    <div class="item-name">Movie Time</div>
+                    <div class="item-desc">1 movie episode</div>
+                    <div class="item-price">🪙 8 coins</div>
+                    <button class="btn-buy" onclick="buyReward('🎬', 'Movie Time', 8)">Buy</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Break Modal -->
+    <div class="modal-overlay" id="break-modal">
+        <div class="modal">
+            <h2>
